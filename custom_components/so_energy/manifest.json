@@ -1,0 +1,13 @@
+{
+  "domain": "so_energy",
+  "name": "So Energy",
+  "codeowners": ["@KRoperUK"],
+  "config_flow": false,
+  "documentation": "https://github.com/KRoperUK/so-energy-hass",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/KRoperUK/so-energy-hass/issues",
+  "loggers": ["so_energy"],
+  "requirements": [],
+  "version": "0.0.0"
+}

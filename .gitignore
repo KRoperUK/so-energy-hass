@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+venv/
+.env
+so_energy.zip
+.DS_Store
+# Home Assistant state written by local live runs; holds real credentials.
+.storage/
