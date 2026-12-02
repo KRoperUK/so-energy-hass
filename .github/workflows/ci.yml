@@ -59,8 +59,7 @@ jobs:
       - name: Manifest pin matches requirements_test.txt
         run: |
           manifest=$(jq -r '.requirements[] | select(startswith("so-energy"))' custom_components/so_energy/manifest.json)
-          # shortcut: no pin until so-energy is on PyPI (TASKS.md phase 3); drop this skip then.
-          [ -n "$manifest" ] || { echo "manifest has no so-energy requirement yet"; exit 0; }
+          [ -n "$manifest" ] || { echo "::error::manifest has no so-energy requirement"; exit 1; }
           grep -qxF "$manifest" requirements_test.txt || { echo "::error::manifest requires $manifest but requirements_test.txt disagrees"; exit 1; }
       - name: translations/en.json matches strings.json
         run: cmp custom_components/so_energy/strings.json custom_components/so_energy/translations/en.json
