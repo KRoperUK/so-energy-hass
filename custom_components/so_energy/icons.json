@@ -1,0 +1,13 @@
+{
+  "entity": {
+    "sensor": {
+      "balance": { "default": "mdi:cash" },
+      "next_payment": { "default": "mdi:cash-clock" },
+      "next_payment_date": { "default": "mdi:calendar-clock" },
+      "electricity_unit_rate": { "default": "mdi:lightning-bolt" },
+      "electricity_standing_charge": { "default": "mdi:calendar-today" },
+      "gas_unit_rate": { "default": "mdi:fire" },
+      "gas_standing_charge": { "default": "mdi:calendar-today" }
+    }
+  }
+}

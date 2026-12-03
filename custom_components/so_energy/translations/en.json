@@ -1,1 +1,80 @@
-{}
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "So Energy",
+        "description": "Log in with the email and password you use for the So Energy app or online account. Repeated failed logins lock the account for a few minutes, so check the details before submitting.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "The email address of your So Energy online account.",
+          "password": "The password of your So Energy online account."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate So Energy",
+        "description": "So Energy rejected the stored login. Enter your current email and password. Repeated failed logins lock the account for a few minutes.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "The email address of your So Energy online account.",
+          "password": "The password of your So Energy online account."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure So Energy",
+        "description": "Update the email or password, for example after changing your password. They must still log in to the same So Energy account. To use a different account, add the integration again instead.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "The email address of your So Energy online account.",
+          "password": "The password of your So Energy online account."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "So Energy rejected the email or password.",
+      "account_locked": "So Energy has locked this account after too many failed logins. Wait a few minutes before trying again.",
+      "no_account": "This login has no So Energy account.",
+      "wrong_account": "This login doesn't reach the So Energy account set up here. To use a different account, add the integration again.",
+      "cannot_connect": "Failed to connect to So Energy.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Reauthentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": { "name": "Account balance" },
+      "next_payment": { "name": "Next payment" },
+      "next_payment_date": { "name": "Next payment date" },
+      "electricity_unit_rate": { "name": "Electricity unit rate" },
+      "electricity_standing_charge": { "name": "Electricity standing charge" },
+      "gas_unit_rate": { "name": "Gas unit rate" },
+      "gas_standing_charge": { "name": "Gas standing charge" }
+    }
+  },
+  "exceptions": {
+    "auth_rejected": {
+      "message": "So Energy rejected the login. Reauthenticate with your current email and password."
+    },
+    "auth_previously_rejected": {
+      "message": "So Energy rejected the stored login earlier, so it won't be tried again. Reauthenticate with your current email and password."
+    },
+    "account_locked": {
+      "message": "So Energy has locked the account after too many failed logins, so polling has stopped. Wait a few minutes, then reauthenticate."
+    },
+    "cannot_connect": {
+      "message": "Error communicating with So Energy: {error}"
+    }
+  }
+}
