@@ -1,14 +1,20 @@
 {
   "domain": "so_energy",
   "name": "So Energy",
-  "codeowners": ["@KRoperUK"],
+  "codeowners": [
+    "@KRoperUK"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/KRoperUK/so-energy-hass",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/KRoperUK/so-energy-hass/issues",
-  "loggers": ["so_energy"],
+  "loggers": [
+    "so_energy"
+  ],
   "quality_scale": "platinum",
-  "requirements": ["so-energy==0.2.0"],
-  "version": "0.0.0"
+  "requirements": [
+    "so-energy==0.2.0"
+  ],
+  "version": "0.1.0"
 }
