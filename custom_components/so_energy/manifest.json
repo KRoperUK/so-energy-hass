@@ -5,7 +5,9 @@
     "@KRoperUK"
   ],
   "config_flow": true,
-  "dependencies": ["recorder"],
+  "dependencies": [
+    "recorder"
+  ],
   "documentation": "https://github.com/KRoperUK/so-energy-hass",
   "integration_type": "service",
   "iot_class": "cloud_polling",
@@ -17,5 +19,5 @@
   "requirements": [
     "so-energy==0.3.0"
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

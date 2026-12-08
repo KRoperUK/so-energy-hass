@@ -9,7 +9,7 @@ from homeassistant.const import Platform
 DOMAIN = "so_energy"
 NAME = "So Energy"
 MANUFACTURER = "So Energy"
-VERSION = "0.1.0"  # x-release-please-version
+VERSION = "0.2.0"  # x-release-please-version
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 

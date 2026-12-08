@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/KRoperUK/so-energy-hass/compare/v0.1.0...v0.2.0) (2026-12-08)
+
+
+### Features
+
+* import smart meter usage as statistics and add meter reading sensors ([14937c7](https://github.com/KRoperUK/so-energy-hass/commit/14937c761461ea5c3d0dc9e1e3e4548bcb7f3fe9))
+* import smart meter usage as statistics and add meter reading sensors ([600ad5e](https://github.com/KRoperUK/so-energy-hass/commit/600ad5ed2c2468b4e487d455886dd200987c614d))
+
 ## 0.1.0 (2026-12-03)
 
 
