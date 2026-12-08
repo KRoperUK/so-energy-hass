@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-from so_energy import Account, Agreement, Customer, PaymentScheduleDetails
+from so_energy import Account, Agreement, Customer, Meter, PaymentScheduleDetails
 
 from custom_components.so_energy.const import CONF_ACCOUNT_ID, DOMAIN, NAME
 
@@ -86,9 +86,32 @@ SCHEDULE = PaymentScheduleDetails.from_json(
 )
 
 
+def meter_json(gas: bool, reading: float | None = 1234.5, unit: str | None = None, **extra: Any) -> dict[str, Any]:
+    read = None if reading is None else {"readingDate": "2026-01-02T00:00:00Z", "submittedDate": None, "value": reading}
+    return {
+        "meterpointID": 400002 if gas else 400001,
+        "meterpointIdentifier": MPRN if gas else MPAN,
+        "serialNumber": "G0000000000000" if gas else "00X0000000",
+        "isElectricity": not gas,
+        "isGas": gas,
+        "isSmartMeter": True,
+        "isExportMeter": False,
+        "readFrequency": "HALF_HOURLY",
+        "unit": unit or ("m3" if gas else "kWh"),
+        "supplyStartDate": "2026-01-01",
+        "registers": [
+            {"registerID": 1, "rateName": "standard", "lastSmartReading": read, "lastNonEstimatedReading": read}
+        ],
+        **extra,
+    }
+
+
+METERS = [Meter.from_json(meter_json(gas=False, reading=2345.6)), Meter.from_json(meter_json(gas=True))]
+
+
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: Any) -> Any:
-    """Let Home Assistant load integrations from ``custom_components/``."""
+def auto_enable_custom_integrations(recorder_mock: Any, enable_custom_integrations: Any) -> Any:
+    """Load integrations from ``custom_components/``, with a real (in-memory) recorder for statistics."""
     yield
 
 
@@ -111,6 +134,8 @@ def _make_client() -> MagicMock:
     client.account = AsyncMock(return_value=ACCOUNT)
     client.agreements = AsyncMock(return_value=AGREEMENTS)
     client.payment_schedule = AsyncMock(return_value=SCHEDULE)
+    client.meters = AsyncMock(return_value=METERS)
+    client.energy_usage = AsyncMock(return_value=[])
     return client
 
 

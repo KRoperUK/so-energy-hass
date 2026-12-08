@@ -34,6 +34,11 @@ async def test_diagnostics_are_allowlisted(
     assert [a["fuel_type"] for a in result["agreements"]] == ["Electricity", "Gas"]
     assert result["agreements"][0]["rates"] == [{"name": "standard", "has_rate": True, "has_hours": False}]
     assert result["payment_schedule"] == {"has_current": True, "has_future": False, "is_seasonal": False}
+    assert [m["fuel"] for m in result["meters"]] == ["electricity", "gas"]
+    assert result["meters"][1]["unit"] == "m3"
+    assert result["usage_import"]["last_success"] is not None
+    for secret in ("G0000000000000", "00X0000000", "1234.5", "2345.6"):
+        assert secret not in dumped
 
 
 async def test_library_version_is_read_off_the_event_loop(

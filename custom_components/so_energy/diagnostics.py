@@ -66,4 +66,24 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: SoEnerg
             "has_future": data.payment_schedule.future is not None,
             "is_seasonal": current.is_seasonal if current else None,
         }
+        summary["meters"] = [
+            {
+                "fuel": "electricity" if m.is_electricity else "gas" if m.is_gas else None,
+                "is_smart_meter": m.is_smart_meter,
+                "is_export_meter": m.is_export_meter,
+                "read_frequency": m.read_frequency,
+                "unit": m.unit,
+                "registers": [
+                    {
+                        "rate_name": r.rate_name,
+                        "has_smart_reading": r.last_smart_reading is not None,
+                        "has_reading": r.last_non_estimated_reading is not None,
+                    }
+                    for r in m.registers
+                ],
+            }
+            for m in data.meters
+        ]
+    last_import = coordinator.last_usage_import
+    summary["usage_import"] = {"last_success": last_import.isoformat() if last_import else None}
     return summary

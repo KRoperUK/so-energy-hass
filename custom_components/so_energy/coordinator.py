@@ -10,18 +10,21 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 from so_energy import (
     Account,
     AccountLockedError,
     Agreement,
     AuthError,
+    Meter,
     NotLoggedInError,
     PaymentScheduleDetails,
     SoEnergyClient,
     SoEnergyError,
 )
 
-from .const import CONF_ACCOUNT_ID, CONF_AUTH_FAILED, DOMAIN, SCAN_INTERVAL
+from .const import CONF_ACCOUNT_ID, CONF_AUTH_FAILED, DOMAIN, SCAN_INTERVAL, USAGE_INTERVAL
+from .statistics import async_import_usage
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,6 +40,14 @@ class SoEnergyData:
     account: Account
     agreements: list[Agreement]
     payment_schedule: PaymentScheduleDetails
+    meters: list[Meter]
+
+    def meter(self, fuel_type: str) -> Meter | None:
+        """The fuel's import meter (``fuel_type`` as in agreements: ``Electricity`` or ``Gas``)."""
+        for m in self.meters:
+            if not m.is_export_meter and (m.is_electricity if fuel_type == "Electricity" else m.is_gas):
+                return m
+        return None
 
     def agreement(self, fuel_type: str) -> Agreement | None:
         """The fuel's current agreement, else the next one to start.
@@ -67,6 +78,8 @@ class SoEnergyCoordinator(DataUpdateCoordinator[SoEnergyData]):
         """Set up the coordinator."""
         self.client = client
         self.account_id: int = entry.data[CONF_ACCOUNT_ID]
+        self.last_usage_import: datetime | None = None
+        self._next_usage_import: datetime | None = None
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=SCAN_INTERVAL)
 
     async def _async_update_data(self) -> SoEnergyData:
@@ -94,11 +107,29 @@ class SoEnergyCoordinator(DataUpdateCoordinator[SoEnergyData]):
             ) from err
 
     async def _fetch(self) -> SoEnergyData:
-        return SoEnergyData(
+        data = SoEnergyData(
             account=await self.client.account(self.account_id),
             agreements=await self.client.agreements(self.account_id),
             payment_schedule=await self.client.payment_schedule(self.account_id),
+            meters=await self.client.meters(self.account_id),
         )
+        await self._maybe_import_usage(data)
+        return data
+
+    async def _maybe_import_usage(self, data: SoEnergyData) -> None:
+        """Import usage every ``USAGE_INTERVAL``. A failure here never fails the poll."""
+        now = dt_util.utcnow()
+        if self._next_usage_import is not None and now < self._next_usage_import:
+            return
+        try:
+            await async_import_usage(self.hass, self.client, self.account_id, data.account.start_date, now)
+        except NotLoggedInError:
+            raise  # let the caller do its single re-login
+        except (SoEnergyError, TimeoutError) as err:
+            _LOGGER.warning("Couldn't import So Energy usage; will retry on the next poll: %s", err)
+            return
+        self.last_usage_import = now
+        self._next_usage_import = now + USAGE_INTERVAL
 
     def _mark_auth_failed(self) -> None:
         entry = self.config_entry

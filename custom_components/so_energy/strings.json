@@ -60,7 +60,9 @@
       "electricity_unit_rate": { "name": "Electricity unit rate" },
       "electricity_standing_charge": { "name": "Electricity standing charge" },
       "gas_unit_rate": { "name": "Gas unit rate" },
-      "gas_standing_charge": { "name": "Gas standing charge" }
+      "gas_standing_charge": { "name": "Gas standing charge" },
+      "electricity_meter_reading": { "name": "Electricity meter reading" },
+      "gas_meter_reading": { "name": "Gas meter reading" }
     }
   },
   "exceptions": {
