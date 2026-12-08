@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -10,12 +11,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-from so_energy import Account, Agreement, PaymentScheduleDetails
+from so_energy import Account, Agreement, Meter, PaymentScheduleDetails
 
 from custom_components.so_energy.const import DOMAIN
 from custom_components.so_energy.sensor import _tariff_attributes
 
-from .conftest import ACCOUNT_ID, ACCOUNT_NUMBER, ELECTRICITY, GAS, MPAN, MPRN, _agreement
+from .conftest import ACCOUNT_ID, ACCOUNT_NUMBER, ELECTRICITY, GAS, MPAN, MPRN, _agreement, meter_json
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -34,6 +35,8 @@ async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
         ("sensor.so_energy_electricity_standing_charge", "0.5", "GBP/d"),
         ("sensor.so_energy_gas_unit_rate", "0.06", "GBP/kWh"),
         ("sensor.so_energy_gas_standing_charge", "0.3", "GBP/d"),
+        ("sensor.so_energy_electricity_meter_reading", "2345.6", "kWh"),
+        ("sensor.so_energy_gas_meter_reading", "1234.5", "m³"),
     ],
 )
 async def test_sensor_states(
@@ -131,7 +134,7 @@ async def test_no_identifiers_in_entities_or_device(
     hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
 ) -> None:
     await _setup(hass, mock_config_entry)
-    secrets = (ACCOUNT_NUMBER, MPAN, MPRN, "Alex", "example.com")
+    secrets = (ACCOUNT_NUMBER, MPAN, MPRN, "Alex", "example.com", "G0000000000000", "00X0000000")
 
     for state in hass.states.async_all("sensor"):
         dumped = f"{state.entity_id} {state.name} {state.attributes}"
@@ -145,3 +148,50 @@ async def test_no_identifiers_in_entities_or_device(
 
 def test_tariff_attributes_without_agreement() -> None:
     assert _tariff_attributes(None) == {}
+
+
+async def test_meter_reading_attributes_and_class(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    await _setup(hass, mock_config_entry)
+    state = hass.states.get("sensor.so_energy_gas_meter_reading")
+    assert state.attributes["reading_date"] == "2026-01-02T00:00:00+00:00"
+    assert state.attributes["device_class"] == "gas"
+    assert state.attributes["state_class"] == "total_increasing"
+
+
+async def test_newest_reading_wins(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    gas = meter_json(gas=True)
+    gas["registers"][0]["lastNonEstimatedReading"] = {"readingDate": "2026-01-03T00:00:00Z", "value": 1240.0}
+    mock_client.meters.return_value = [Meter.from_json(gas)]
+    await _setup(hass, mock_config_entry)
+    assert hass.states.get("sensor.so_energy_gas_meter_reading").state == "1240.0"
+    # No electricity meter, so no electricity meter sensor.
+    assert hass.states.get("sensor.so_energy_electricity_meter_reading") is None
+
+
+@pytest.mark.parametrize(
+    "meter",
+    [
+        meter_json(gas=True, reading=None),
+        meter_json(gas=True, unit="ft3"),
+        meter_json(gas=True, registers=[{"registerID": 1, "rateName": "day"}, {"registerID": 2, "rateName": "night"}]),
+    ],
+    ids=["no-reading", "unexpected-unit", "two-registers"],
+)
+async def test_meter_reading_unavailable(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry, meter: dict[str, Any]
+) -> None:
+    mock_client.meters.return_value = [Meter.from_json(meter)]
+    await _setup(hass, mock_config_entry)
+    assert hass.states.get("sensor.so_energy_gas_meter_reading").state == STATE_UNAVAILABLE
+
+
+async def test_export_meter_is_not_the_reading(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    mock_client.meters.return_value = [Meter.from_json(meter_json(gas=False, isExportMeter=True))]
+    await _setup(hass, mock_config_entry)
+    assert hass.states.get("sensor.so_energy_electricity_meter_reading") is None

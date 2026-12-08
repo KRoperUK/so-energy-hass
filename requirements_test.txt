@@ -2,7 +2,7 @@ pytest-homeassistant-custom-component
 pytest-cov
 pytest-asyncio
 # Must match the exact pin in custom_components/so_energy/manifest.json.
-so-energy==0.2.0
+so-energy==0.3.0
 # Exact pins, kept equal to the revs in .pre-commit-config.yaml.
 ruff==0.17.6
 mypy==2.4.1

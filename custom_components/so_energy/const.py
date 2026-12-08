@@ -21,6 +21,8 @@ CONF_AUTH_FAILED = "auth_failed"
 
 # Tariffs, balance and the Direct Debit change rarely.
 SCAN_INTERVAL = timedelta(hours=1)
+# Usage settles a day or more late; each import is about 9 requests.
+USAGE_INTERVAL = timedelta(hours=6)
 
 # The agreement fuel types the API returns, in the order sensors are created.
 FUELS: dict[str, str] = {"Electricity": "electricity", "Gas": "gas"}

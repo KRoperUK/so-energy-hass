@@ -4,14 +4,19 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription
-from homeassistant.const import UnitOfEnergy
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import UnitOfEnergy, UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from so_energy import Agreement
+from so_energy import Agreement, Meter, MeterReading
 
 from .const import FUELS
 from .coordinator import SoEnergyConfigEntry, SoEnergyCoordinator, SoEnergyData
@@ -21,6 +26,7 @@ from .entity import SoEnergyEntity
 PARALLEL_UPDATES = 0
 
 CURRENCY = "GBP"
+_NEVER_READ = datetime.min.replace(tzinfo=UTC)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -123,13 +129,54 @@ ACCOUNT_SENSORS: tuple[SoEnergySensorEntityDescription, ...] = (
 )
 
 
+def _latest_reading(meter: Meter | None) -> MeterReading | None:
+    """The meter's newest reading, when it has exactly one register.
+
+    Multi-register meters (Economy 7) are left unavailable, like the unit rate:
+    summing registers would hide which rate each read belongs to.
+    """
+    if meter is None or len(meter.registers) != 1:
+        return None
+    register = meter.registers[0]
+    readings = [
+        r for r in (register.last_smart_reading, register.last_non_estimated_reading) if r and r.value is not None
+    ]
+    return max(readings, key=lambda r: r.reading_date or _NEVER_READ) if readings else None
+
+
+def _meter_sensor(fuel_type: str, key: str) -> SoEnergySensorEntityDescription:
+    gas = fuel_type == "Gas"
+    unit, api_unit = (UnitOfVolume.CUBIC_METERS, "m3") if gas else (UnitOfEnergy.KILO_WATT_HOUR, "kWh")
+
+    def reading(data: SoEnergyData) -> MeterReading | None:
+        meter = data.meter(fuel_type)
+        # A unit other than the one seen live would make the value meaningless here.
+        return _latest_reading(meter) if meter is not None and meter.unit == api_unit else None
+
+    return SoEnergySensorEntityDescription(
+        key=f"{key}_meter_reading",
+        translation_key=f"{key}_meter_reading",
+        device_class=SensorDeviceClass.GAS if gas else SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=unit,
+        suggested_display_precision=3,
+        value_fn=lambda d: r.value if (r := reading(d)) else None,
+        attributes_fn=lambda d: {
+            "reading_date": r.reading_date.isoformat() if (r := reading(d)) and r.reading_date else None
+        },
+        available_fn=lambda d: reading(d) is not None,
+    )
+
+
 def sensor_descriptions(data: SoEnergyData) -> list[SoEnergySensorEntityDescription]:
-    """The account sensors, plus tariff sensors for each fuel the account has an agreement for."""
+    """The account sensors, plus tariff and meter sensors for each fuel the account has."""
     fuels = {a.fuel_type for a in data.agreements}
     descriptions = list(ACCOUNT_SENSORS)
     for fuel_type, key in FUELS.items():
         if fuel_type in fuels:
             descriptions.extend(_fuel_sensors(fuel_type, key))
+        if data.meter(fuel_type) is not None:
+            descriptions.append(_meter_sensor(fuel_type, key))
     return descriptions
 
 

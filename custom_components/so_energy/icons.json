@@ -7,7 +7,9 @@
       "electricity_unit_rate": { "default": "mdi:lightning-bolt" },
       "electricity_standing_charge": { "default": "mdi:calendar-today" },
       "gas_unit_rate": { "default": "mdi:fire" },
-      "gas_standing_charge": { "default": "mdi:calendar-today" }
+      "gas_standing_charge": { "default": "mdi:calendar-today" },
+      "electricity_meter_reading": { "default": "mdi:meter-electric" },
+      "gas_meter_reading": { "default": "mdi:meter-gas" }
     }
   }
 }
