@@ -30,7 +30,7 @@ per account.
 | --- | --- |
 | Credit account with single-rate electricity and/or gas, smart meters | Supported |
 | Economy 7 or other multi-rate electricity | Partly: the unit rate and meter reading sensors stay unavailable (see below); everything else works |
-| Non-smart (traditional) meters | Tariffs, balance and payments work; no usage statistics |
+| Non-smart (traditional) meters | Not tested. Tariffs, balance and payments should work; expect no usage statistics |
 | Smart Pay As You Go | Not tested |
 | A login with several accounts | Only the account the So Energy app opens on is added |
 
