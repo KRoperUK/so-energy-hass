@@ -7,8 +7,12 @@
   successful reauth clears it.
 - An expired token (`NotLoggedInError`) gets exactly one fresh login per poll.
 - The library pin is exact and lives in two places: `manifest.json` `requirements`
-  and `requirements_test.txt`. Bump both together (CI checks). There is no pin until
-  the library is on PyPI.
+  and `requirements_test.txt` (currently `so-energy==0.3.0`). Bump both together
+  (CI checks).
+- The recorder tests need Python 3.14.10+; 3.14.2 fails on HA's lazy annotations.
+  Usage is imported every 6 hours (`USAGE_INTERVAL`) with a 7-day HH rewrite
+  window and 59-day first back-fill; a usage failure warns and retries without
+  failing the poll.
 - `translations/en.json` is a copy of `strings.json`; edit `strings.json` and copy
   it over (pre-commit and CI check).
 - Diagnostics are allowlist-built. Never put credentials, tokens, account number,
