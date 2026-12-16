@@ -4,5 +4,5 @@ pytest-asyncio
 # Must match the exact pin in custom_components/so_energy/manifest.json.
 so-energy==0.3.0
 # Exact pins, kept equal to the revs in .pre-commit-config.yaml.
-ruff==0.17.6
+ruff==0.17.7
 mypy==2.4.1
